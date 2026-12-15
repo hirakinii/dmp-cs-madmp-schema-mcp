@@ -31,6 +31,8 @@ An MCP server for searching and referencing entities defined in `$defs` of the m
 
 ## Setup
 
+Requires Node.js 24 (see `.nvmrc`).
+
 ```bash
 git clone <repository-url>
 cd dmp-cs-madmp-schema-mcp
@@ -54,6 +56,15 @@ npm run typecheck      # Type checking
 npm run format         # Prettier format
 npm run format:check   # Prettier format check
 ```
+
+## CI
+
+GitHub Actions (`.github/workflows/ci.yml`) runs on every pull request and on pushes to `main`:
+
+- `check`: lint, typecheck, format check, tests with coverage (80% threshold), build. Uses the latest Node.js 24.x release.
+- `audit`: `npm audit` that fails on high or critical vulnerabilities in production dependencies; dev dependencies are reported only.
+
+Dependabot (`.github/dependabot.yml`) opens weekly update PRs for npm packages and GitHub Actions.
 
 ## Project Structure
 

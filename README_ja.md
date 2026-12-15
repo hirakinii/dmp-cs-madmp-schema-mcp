@@ -31,6 +31,8 @@ maDMP (machine-actionable Data Management Plans) スキーマ（バージョン1
 
 ## セットアップ
 
+Node.js 24 が必要です（`.nvmrc` を参照）。
+
 ```bash
 git clone <repository-url>
 cd dmp-cs-madmp-schema-mcp
@@ -54,6 +56,15 @@ npm run typecheck      # 型チェック
 npm run format         # Prettier フォーマット
 npm run format:check   # Prettier フォーマットチェック
 ```
+
+## CI
+
+GitHub Actions（`.github/workflows/ci.yml`）は、すべての Pull Request と `main` への push で実行されます。
+
+- `check`: lint、型チェック、フォーマットチェック、カバレッジ付きテスト（閾値 80%）、ビルド。Node.js は 24.x の最新リリースを使います。
+- `audit`: `npm audit` を実行し、本番依存に high 以上の脆弱性があれば失敗します。開発用の依存は報告のみです。
+
+Dependabot（`.github/dependabot.yml`）が、npm パッケージと GitHub Actions の更新 PR を毎週作成します。
 
 ## プロジェクト構成
 

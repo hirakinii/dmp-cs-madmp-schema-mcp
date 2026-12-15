@@ -2,15 +2,8 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { loadSchema } from "./utils/schema-loader.js";
+import { loadSchema, SCHEMA_PATH } from "./utils/schema-loader.js";
 import { registerResources } from "./resources.js";
-import path from "path";
-import { fileURLToPath } from "url";
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-const SCHEMA_PATH = path.join(__dirname, "..", "schema", "1.2", "maDMP-schema-1.2.json");
 
 function getTextContent(result: { contents: Array<{ uri: string; text?: string }> }): string {
   return result.contents[0].text ?? "";
@@ -88,6 +81,13 @@ describe("MCP Resources", () => {
       expect(schema.properties.currency_code.$ref).toBeUndefined();
       expect(schema.properties.currency_code.type).toBe("string");
       expect(schema.properties.currency_code.enum).toBeDefined();
+    });
+
+    it("should return the v1.3 DataAccess definition including restricted", async () => {
+      const result = await client.readResource({ uri: "schema://madmp/defs/DataAccess" });
+      const schema = JSON.parse(getTextContent(result));
+
+      expect(schema.enum).toContain("restricted");
     });
 
     it("should throw error for non-existent definition", async () => {

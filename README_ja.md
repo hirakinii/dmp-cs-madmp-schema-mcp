@@ -3,7 +3,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue.svg)](https://www.typescriptlang.org/)
 [![License: Unilicense](https://img.shields.io/badge/Unilicense-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 
-maDMP (machine-actionable Data Management Plans) スキーマ（バージョン1.2）の `$defs` に定義されたエンティティを検索・参照するための MCP サーバーです。
+maDMP (machine-actionable Data Management Plans) スキーマ（バージョン1.3）の `$defs` に定義されたエンティティを検索・参照するための MCP サーバーです。
 
 ## 機能
 
@@ -31,6 +31,8 @@ maDMP (machine-actionable Data Management Plans) スキーマ（バージョン1
 
 ## セットアップ
 
+Node.js 24 が必要です（`.nvmrc` を参照）。
+
 ```bash
 git clone <repository-url>
 cd dmp-cs-madmp-schema-mcp
@@ -55,6 +57,15 @@ npm run format         # Prettier フォーマット
 npm run format:check   # Prettier フォーマットチェック
 ```
 
+## CI
+
+GitHub Actions（`.github/workflows/ci.yml`）は、すべての Pull Request と `main` への push で実行されます。
+
+- `check`: lint、型チェック、フォーマットチェック、カバレッジ付きテスト（閾値 80%）、ビルド。Node.js は 24.x の最新リリースを使います。
+- `audit`: `npm audit` を実行し、本番依存に high 以上の脆弱性があれば失敗します。開発用の依存は報告のみです。
+
+Dependabot（`.github/dependabot.yml`）が、npm パッケージと GitHub Actions の更新 PR を毎週作成します。
+
 ## プロジェクト構成
 
 ```
@@ -65,11 +76,11 @@ src/
 ├── resources.ts                # MCP リソース登録
 ├── resources.test.ts           # リソースのテスト
 └── utils/
-    ├── schema-loader.ts        # スキーマ読み込み・インデックス構築・$ref 解決
+    ├── schema-loader.ts        # スキーマのパス・バージョン定義、読み込み・インデックス構築・$ref 解決
     └── schema-loader.test.ts   # スキーマローダーのテスト
 schema/
-└── 1.2/
-    └── maDMP-schema-1.2.json   # maDMP スキーマファイル
+└── 1.3/
+    └── maDMP-schema-1.3.json   # maDMP スキーマファイル
 ```
 
 ## MCP クライアント設定例
@@ -87,7 +98,14 @@ schema/
 
 ## スキーマ情報
 
-このプロジェクトは `schema/1.2/maDMP-schema-1.2.json` を参照し、`$defs` セクションに定義された各エンティティ（Affiliation, Contact, Cost, Dataset, Project 等）を検索対象としています。
+このプロジェクトは `schema/1.3/maDMP-schema-1.3.json` を参照し、`$defs` セクションに定義された各エンティティ（Affiliation, Contact, Cost, Dataset, Project 等）を検索対象としています。
+
+スキーマのバージョンは `src/utils/schema-loader.ts` の `SCHEMA_VERSION` で定義しています。v1.2 からの主な変更点は次のとおりです（詳細は [upstream の変更履歴](https://github.com/RDA-DMP-Common/RDA-DMP-Common-Standard/tree/master/examples/JSON/JSON-schema/1.3) を参照）。
+
+- `Funding.funder_id`: Crossref Funder Registry に代わり ROR を推奨
+- `Distribution.data_access`: `restricted` を追加し、`shared` は非推奨
+- `Host.url`: 任意項目に変更。`host_id` の推奨タイプに `re3data`、`doi`、`url` を追加
+- `Host.pid_system`: 固定の enum から推奨値に変更
 
 ## License
 

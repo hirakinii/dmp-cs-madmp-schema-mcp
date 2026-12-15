@@ -21,6 +21,7 @@ tmp/
 *.swo
 .cache/
 .eslintcache
+coverage/
 
 # Dependency directories
 node_modules/

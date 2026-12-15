@@ -1,13 +1,19 @@
 import { describe, it, expect, beforeAll } from "vitest";
-import { loadSchema, type SchemaIndex, type DefinitionEntry } from "./schema-loader.js";
+import {
+  loadSchema,
+  SCHEMA_PATH,
+  SCHEMA_VERSION,
+  type SchemaIndex,
+  type DefinitionEntry,
+} from "./schema-loader.js";
+
+import fs from "fs";
 
 import path from "path";
 import { fileURLToPath } from "url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-
-const SCHEMA_PATH = path.join(__dirname, "..", "..", "schema", "1.2", "maDMP-schema-1.2.json");
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -133,6 +139,46 @@ describe("loadSchema", () => {
       expect(distribution.properties.host.type).toBe("object");
       expect(distribution.properties.host.properties.certified_with).toBeDefined();
       expect(distribution.properties.host.properties.certified_with.type).toBe("string");
+    });
+  });
+
+  describe("schema version 1.3", () => {
+    it("should point SCHEMA_PATH to the v1.3 schema file", () => {
+      expect(SCHEMA_VERSION).toBe("1.3");
+      expect(SCHEMA_PATH).toBe(
+        path.join(__dirname, "..", "..", "schema", "1.3", "maDMP-schema-1.3.json"),
+      );
+      const json = JSON.parse(fs.readFileSync(SCHEMA_PATH, "utf-8"));
+      expect(json.$id).toMatch(/\/1\.3$/);
+    });
+
+    it("should keep all 48 definitions", () => {
+      expect(Object.keys(index.definitions)).toHaveLength(48);
+    });
+
+    it("should not require url in Host", () => {
+      expect(index.definitions["Host"].rawSchema.required).toEqual(["title"]);
+    });
+
+    it("should include restricted in DataAccess", () => {
+      const enumValues = index.definitions["DataAccess"].rawSchema.enum as string[];
+      expect(enumValues).toContain("restricted");
+    });
+
+    it("should treat PIDSystemType values as suggestions rather than a fixed enum", () => {
+      const pidSystemType = index.definitions["PIDSystemType"].rawSchema;
+      expect(pidSystemType.enum).toBeUndefined();
+      expect(pidSystemType.description).toContain("Suggested values");
+    });
+
+    it("should recommend ROR for FunderID", () => {
+      const props = index.definitions["FunderID"].rawSchema.properties as any;
+      expect(props.type.examples).toEqual(["ror"]);
+    });
+
+    it("should suggest re3data for HostID type", () => {
+      const props = index.definitions["HostID"].rawSchema.properties as any;
+      expect(props.type.description).toContain("re3data");
     });
   });
 

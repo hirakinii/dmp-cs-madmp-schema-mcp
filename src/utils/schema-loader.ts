@@ -1,4 +1,19 @@
 import fs from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
+
+/** Version of the maDMP (RDA DMP Common Standard) schema served by this server. */
+export const SCHEMA_VERSION = "1.3";
+
+/** Absolute path to the bundled maDMP schema file for SCHEMA_VERSION. */
+export const SCHEMA_PATH = path.join(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+  "..",
+  "schema",
+  SCHEMA_VERSION,
+  `maDMP-schema-${SCHEMA_VERSION}.json`,
+);
 
 export interface DefinitionEntry {
   name: string;

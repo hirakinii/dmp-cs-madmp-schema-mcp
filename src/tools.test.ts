@@ -2,15 +2,8 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { loadSchema } from "./utils/schema-loader.js";
+import { loadSchema, SCHEMA_PATH } from "./utils/schema-loader.js";
 import { registerTools } from "./tools.js";
-import path from "path";
-import { fileURLToPath } from "url";
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-const SCHEMA_PATH = path.join(__dirname, "..", "schema", "1.2", "maDMP-schema-1.2.json");
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -173,6 +166,16 @@ describe("MCP Tools", () => {
       const schema = JSON.parse(getTextContent(result));
 
       expect(schema.properties.currency_code.$ref).toBe("#/$defs/CurrencyCode");
+    });
+
+    it("should return the v1.3 Host definition where url is optional", async () => {
+      const result = await client.callTool({
+        name: "get_definition",
+        arguments: { name: "Host" },
+      });
+      const schema = JSON.parse(getTextContent(result));
+
+      expect(schema.required).toEqual(["title"]);
     });
 
     it("should return isError for non-existent definition", async () => {

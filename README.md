@@ -3,7 +3,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue.svg)](https://www.typescriptlang.org/)
 [![License: Unilicense](https://img.shields.io/badge/Unilicense-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 
-An MCP server for searching and referencing entities defined in `$defs` of the maDMP (machine-actionable Data Management Plans) schema (version 1.2).
+An MCP server for searching and referencing entities defined in `$defs` of the maDMP (machine-actionable Data Management Plans) schema (version 1.3).
 
 ## Features
 
@@ -65,11 +65,11 @@ src/
 ├── resources.ts                # MCP resource registration
 ├── resources.test.ts           # Resource tests
 └── utils/
-    ├── schema-loader.ts        # Schema loading, index building, $ref resolution
+    ├── schema-loader.ts        # Schema path/version, loading, index building, $ref resolution
     └── schema-loader.test.ts   # Schema loader tests
 schema/
-└── 1.2/
-    └── maDMP-schema-1.2.json   # maDMP schema file
+└── 1.3/
+    └── maDMP-schema-1.3.json   # maDMP schema file
 ```
 
 ## MCP Client Configuration Example
@@ -87,7 +87,14 @@ schema/
 
 ## Schema Information
 
-This project references `schema/1.2/maDMP-schema-1.2.json` and targets each entity defined in the `$defs` section (Affiliation, Contact, Cost, Dataset, Project, etc.) for search.
+This project references `schema/1.3/maDMP-schema-1.3.json` and targets each entity defined in the `$defs` section (Affiliation, Contact, Cost, Dataset, Project, etc.) for search.
+
+The schema version is defined by `SCHEMA_VERSION` in `src/utils/schema-loader.ts`. Main changes from v1.2 (see the [upstream changelog](https://github.com/RDA-DMP-Common/RDA-DMP-Common-Standard/tree/master/examples/JSON/JSON-schema/1.3)):
+
+- `Funding.funder_id`: ROR is recommended instead of the Crossref Funder Registry
+- `Distribution.data_access`: `restricted` added; `shared` deprecated
+- `Host.url`: now optional; `host_id` suggests `re3data`, `doi`, `url`
+- `Host.pid_system`: suggested values instead of a fixed enum
 
 ## License
 

@@ -32,7 +32,7 @@
     "node": ">=24"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.26.0",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "zod": "^4.3.6"
   },
   "devDependencies": {
